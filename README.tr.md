@@ -4,6 +4,7 @@
 
   [English](https://github.com/0anes0/elektro/blob/main/README.md) · **Türkçe**
 
+  [![PyPI](https://img.shields.io/pypi/v/elektro-cli.svg)](https://pypi.org/project/elektro-cli/)
   ![Python](https://img.shields.io/badge/python-3.9+-blue.svg)
   ![License](https://img.shields.io/badge/license-GPLv3-green.svg)
   ![Platform](https://img.shields.io/badge/platform-Linux%20%7C%20macOS-lightgrey.svg)
@@ -21,14 +22,25 @@ Tüm değerler mühendislik gösterimiyle yazılabilir: `4k7`, `100n`, `2.2u`, `
 
 Arayüz **Türkçe, İngilizce, Almanca ve Rusça** kullanılabilir.
 
+> 🌐 **Kurulum yapmadan tarayıcıda dene:** [elektro.is-local.org](https://elektro.is-local.org) —
+> komutların çoğu ve devre simülatörü, Pyodide ile tamamen tarayıcında çalışır
+> ([elektro-web](https://github.com/emincan2000/elektro-web), EminY).
+
 ## 🛠️ Kurulum
+
+PyPI üzerinden ([elektro-cli](https://pypi.org/project/elektro-cli/)):
+
+```bash
+pipx install elektro-cli
+```
+
+Debian/Ubuntu'da önce pipx'i kur (`sudo apt install pipx && pipx ensurepath`); düz `pip install`
+orada sistem tarafından engellenir (PEP 668).
+
+Ya da kurulum betiğiyle:
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/0anes0/elektro/main/install.sh | bash
-```
-yada
-```bash
-pip install elektro-cli   #pipx install elektro-cli
 ```
 
 Betik; `~/.local/share/elektro` altında ayrı bir sanal ortam kurar ve `elektro` komutunu

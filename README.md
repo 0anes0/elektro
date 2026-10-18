@@ -4,6 +4,7 @@
 
   **English** · [Türkçe](https://github.com/0anes0/elektro/blob/main/README.tr.md)
 
+  [![PyPI](https://img.shields.io/pypi/v/elektro-cli.svg)](https://pypi.org/project/elektro-cli/)
   ![Python](https://img.shields.io/badge/python-3.9+-blue.svg)
   ![License](https://img.shields.io/badge/license-GPLv3-green.svg)
   ![Platform](https://img.shields.io/badge/platform-Linux%20%7C%20macOS-lightgrey.svg)
@@ -21,17 +22,26 @@ All values accept engineering notation: `4k7`, `100n`, `2.2u`, `10M`, `1meg`, `1
 
 The interface is available in **English, Turkish, German and Russian**.
 
+> 🌐 **Try it in your browser, no install:** [elektro.is-local.org](https://elektro.is-local.org) —
+> most of the commands and the circuit simulator, running locally via Pyodide
+> ([elektro-web](https://github.com/emincan2000/elektro-web) by EminY).
+
 ## 🛠️ Installation
+
+From PyPI ([elektro-cli](https://pypi.org/project/elektro-cli/)):
+
+```bash
+pipx install elektro-cli
+```
+
+On Debian/Ubuntu install pipx first (`sudo apt install pipx && pipx ensurepath`); plain `pip install`
+is blocked there by the system (PEP 668).
+
+Or with the install script:
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/0anes0/elektro/main/install.sh | bash
 ```
-or
-```bash
-pip install elektro-cli   #pipx install elektro-cli
-```
-
-
 
 The script creates an isolated virtual environment in `~/.local/share/elektro` and links the
 `elektro` command into `~/.local/bin`. It does not touch your system Python and does not need
