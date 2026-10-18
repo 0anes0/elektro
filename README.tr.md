@@ -26,6 +26,10 @@ Arayüz **Türkçe, İngilizce, Almanca ve Rusça** kullanılabilir.
 ```bash
 curl -fsSL https://raw.githubusercontent.com/0anes0/elektro/main/install.sh | bash
 ```
+yada
+```bash
+pip install elektro-cli   #pipx install elektro-cli
+```
 
 Betik; `~/.local/share/elektro` altında ayrı bir sanal ortam kurar ve `elektro` komutunu
 `~/.local/bin` içine bağlar. Sistem Python'una dokunmaz, pipx gerekmez. Daha önce pipx ile
