@@ -26,6 +26,12 @@ The interface is available in **English, Turkish, German and Russian**.
 ```bash
 curl -fsSL https://raw.githubusercontent.com/0anes0/elektro/main/install.sh | bash
 ```
+or
+```bash
+pip install elektro-cli   #pipx install elektro-cli
+```
+
+
 
 The script creates an isolated virtual environment in `~/.local/share/elektro` and links the
 `elektro` command into `~/.local/bin`. It does not touch your system Python and does not need
