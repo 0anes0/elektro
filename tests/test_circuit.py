@@ -330,3 +330,16 @@ def test_editor_resistance_probe(tmp_path):
             readings = prb.read_all(ed.circuit, ed.result)
             assert readings[0].value == pytest.approx(1333.333, rel=1e-6)
     asyncio.run(scenario())
+
+
+def test_equivalent_resistance_ignores_multi_pin_devices():
+    """Transistör/op-amp (3+ bacak) içeren devrede R(A,B) çökmemeli; bu elemanlar açık devre sayılır."""
+    from elektro.circuit import examples
+    from elektro.circuit.solver import equivalent_resistance
+    circuit = examples.build("led_driver")
+    assert any(c.kind == "Q" for c in circuit.components)
+    nets = sorted(set(circuit.nets().values()))
+    for a in nets:
+        for b in nets:
+            r = equivalent_resistance(circuit, a, b)
+            assert r >= 0

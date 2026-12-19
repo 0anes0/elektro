@@ -1,4 +1,4 @@
 """Elektro - Terminal tabanlı Elektrik-Elektronik Mühendisliği aracı."""
 
-__version__ = "0.7.2"
+__version__ = "0.7.3"
 REPO_URL = "https://github.com/0anes0/elektro"

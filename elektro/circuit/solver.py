@@ -757,6 +757,8 @@ def equivalent_resistance(circuit: Circuit, net_a: str, net_b: str) -> float:
     parts = [c for c in circuit.components if c.is_part]
     edges = []
     for c in parts:
+        if c.kind not in ("V", "L", "R"):            # diyot/transistör/op-amp (3+ bacak olabilir): açık devre
+            continue
         n1, n2 = (find(nets[p]) for p in c.pins())
         if c.kind in ("V", "L"):                     # kısa devre: düğümleri birleştir
             parent[find(n1)] = find(n2)

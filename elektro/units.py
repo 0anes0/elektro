@@ -34,9 +34,13 @@ def parse_value(text: str | float | int) -> float:
     if not s:
         raise ValueError(t("units.empty"))
     try:
-        return float(s)
+        value = float(s)
     except ValueError:
         pass
+    else:
+        if not math.isfinite(value):                 # "nan", "inf", "1e400" hesapları bozar
+            raise ValueError(t("units.invalid", text=text))
+        return value
 
     for unit in _UNITS:
         if s.endswith(unit) and len(s) > len(unit):
@@ -52,7 +56,10 @@ def parse_value(text: str | float | int) -> float:
         if not prefix or "." in num or "e" in num.lower():
             raise ValueError(t("units.invalid", text=text))
         num = f"{num}.{frac}"
-    return float(num) * _PREFIXES.get(prefix or "", 1.0)
+    value = float(num) * _PREFIXES.get(prefix or "", 1.0)
+    if not math.isfinite(value):
+        raise ValueError(t("units.invalid", text=text))
+    return value
 
 
 _SI = [

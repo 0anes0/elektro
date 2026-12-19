@@ -120,3 +120,30 @@ def test_app_search_and_canvas():
             await pilot.pause()
             assert not any(c.kind == "GND" for c in editor.circuit.components)
     _run(scenario())
+
+
+def test_history_tab_with_duplicate_commands():
+    """Aynı komut geçmişte birden çok kez varsa Geçmiş sekmesi çökmemeli."""
+    state.add_history(["ohm", "-v", "5"])
+    state.add_history(["ohm", "-v", "5"])
+
+    async def scenario():
+        app = tui.ElektroApp()
+        async with app.run_test(size=(140, 45)) as pilot:
+            await pilot.press("f4")
+            await pilot.pause()
+            assert app.query_one("#history-table").row_count == 2
+            await pilot.press("enter")
+            await pilot.pause()
+            assert app.query_one("#cmdline").value == "elektro ohm -v 5"
+
+    _run(scenario())
+
+
+def test_param_choices_without_click_type():
+    """Typer 0.2x'te parametrelerde `type` yok; form yine kurulabilmeli."""
+    for _, items in tui.command_groups():
+        for path, cmd in items:
+            for sub in (getattr(cmd, "commands", None) or {None: cmd}).values():
+                for p in tui.form_params(sub):
+                    assert isinstance(tui.param_choices(p), list)

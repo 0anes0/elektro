@@ -109,6 +109,8 @@ def divider(
 ):
     if r1 is not None and r2 is not None:
         r2_eff = parallel_sum([r2, load]) if load else r2
+        if r1 + r2_eff <= 0:
+            fail(t("common.positive"))
         out = vin * r2_eff / (r1 + r2_eff)
         i = vin / (r1 + r2_eff)
         rows = {

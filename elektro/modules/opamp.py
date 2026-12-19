@@ -94,6 +94,8 @@ def noninv(
     series: str = _series_opt(),
 ):
     if rf is not None and rg is not None:
+        if rg <= 0 or rf < 0:
+            fail(t("common.positive"))
         g = 1 + rf / rg
         rows, data = _common_rows(g, g, vin, vcc, gbw)
         result_panel(t("op.noninv.title"), {
@@ -135,6 +137,8 @@ def inv(
     series: str = _series_opt(),
 ):
     if rf is not None and rin is not None:
+        if rin <= 0 or rf <= 0:                      # 0 kazanç da log10(0) olurdu
+            fail(t("common.positive"))
         g = -rf / rin
         rows, data = _common_rows(g, 1 + rf / rin, vin, vcc, gbw)
         result_panel(t("op.inv.title"), {

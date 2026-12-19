@@ -133,3 +133,26 @@ def test_555():
 
 def test_filter_db():
     assert filters.db(1 / math.sqrt(2)) == pytest.approx(-3.01, abs=0.01)
+
+
+@pytest.mark.parametrize("text", ["nan", "inf", "-inf", "1e400", "1e400k"])
+def test_parse_value_rejects_non_finite(text):
+    from elektro.units import parse_value
+    with pytest.raises(ValueError):
+        parse_value(text)
+
+
+@pytest.mark.parametrize("args", [
+    ["opamp", "inv", "--rf", "10k", "--rin", "0"],
+    ["opamp", "inv", "--rf", "0", "--rin", "1k"],
+    ["opamp", "noninv", "--rf", "10k", "--rg", "0"],
+    ["divider", "--vin", "5", "--r1", "0", "--r2", "0"],
+    ["cap", "nan"],
+])
+def test_zero_or_bad_values_give_clean_error(args):
+    """Sıfır/geçersiz değerler Python hatası (traceback) değil, düzgün hata mesajı vermeli."""
+    from typer.testing import CliRunner
+    from elektro import cli
+    result = CliRunner().invoke(cli.app, args)
+    assert result.exit_code != 0
+    assert not isinstance(result.exception, (ZeroDivisionError, ValueError, OverflowError))

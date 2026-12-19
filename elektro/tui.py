@@ -71,6 +71,17 @@ def _is_option(param) -> bool:
     return param.param_type_name == "option"
 
 
+def param_choices(param) -> List[str]:
+    """Seçenek listesi (Enum/Choice). Eski Typer'da click'in `param.type.choices`'ı,
+    Typer 0.2x'te (click içine alınmış) `param.type_descriptor.choices` kullanılır."""
+    desc = getattr(param, "type_descriptor", None)
+    if desc is not None:
+        choices = getattr(desc, "choices", None) if getattr(desc, "is_choice", False) else None
+    else:
+        choices = getattr(getattr(param, "type", None), "choices", None)
+    return [str(getattr(c, "value", c)) for c in choices or ()]
+
+
 def option_flag(param) -> str:
     """En açıklayıcı seçenek adı: --current, yoksa -i."""
     longs = [o for o in param.opts if o.startswith("--")]
@@ -168,6 +179,7 @@ class ElektroApp(App):
         self.path: Optional[Tuple[str, ...]] = None
         self.fields: List[Tuple[Any, Widget]] = []
         self._building = False
+        self._history_lines: Dict[str, str] = {}
 
     # --- düzen ---
     def compose(self) -> ComposeResult:
@@ -298,9 +310,9 @@ class ElektroApp(App):
                 return label, Checkbox(help_text, value=bool(param.default), id=wid)
         else:
             label = (param.metavar or param.name or "").split("|")[0].upper() + (" *" if param.required else "")
-        if getattr(param.type, 'choices', None):
-            options = [(c, c) for c in param.type.choices]
-            return label, Select(options, allow_blank=not param.required, id=wid)
+        choices = param_choices(param)
+        if choices:
+            return label, Select([(c, c) for c in choices], allow_blank=not param.required, id=wid)
         default = param.default if param.default not in (None, (), []) and not callable(param.default) else None
         placeholder = help_text + (f"  [{default}]" if default is not None and not isinstance(default, bool) else "")
         widget = Input(placeholder=placeholder, id=wid)
@@ -428,17 +440,19 @@ class ElektroApp(App):
     def fill_history(self) -> None:
         table = self.query_one("#history-table", DataTable)
         table.clear()
+        self._history_lines = {}
         entries = list(enumerate(state.read_history(), 1))
         for i, e in reversed(entries[-200:]):
             when = datetime.datetime.fromtimestamp(e["time"]).strftime("%m-%d %H:%M")
-            table.add_row(str(i), when, "elektro " + " ".join(shlex.quote(a) for a in e["args"]),
-                          key=" ".join(shlex.quote(a) for a in e["args"]))
+            line = " ".join(shlex.quote(a) for a in e["args"])
+            self._history_lines[str(i)] = line      # aynı komut tekrar edebilir: anahtar sıra numarası
+            table.add_row(str(i), when, "elektro " + line, key=str(i))
 
     @on(DataTable.RowSelected, "#history-table")
     def _history_pick(self, event: DataTable.RowSelected) -> None:
         self.action_show_tab("calc")
         cmdline = self.query_one("#cmdline", Input)
-        cmdline.value = "elektro " + str(event.row_key.value)
+        cmdline.value = "elektro " + self._history_lines.get(str(event.row_key.value), "")
         cmdline.focus()
 
 
