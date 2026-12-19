@@ -6,8 +6,10 @@ on:
 
 jobs:
   test:
-    runs-on: ubuntu-latest
+    # ubuntu-latest (26.04) Python 3.9 sunmuyor; 3.9 desteği sürdükçe 24.04'te kal
+    runs-on: ubuntu-24.04
     strategy:
+      fail-fast: false        # bir sürüm düşerse diğerleri yine test edilsin
       matrix:
         python: ["3.9", "3.12", "3.13"]
     steps:
